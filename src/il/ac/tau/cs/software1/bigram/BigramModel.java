@@ -155,7 +155,32 @@ public class BigramModel {
      * @pre: fileName is a legal file path
      */
     public void loadModel(String fileName) throws IOException { // Question 4
-        // TODO: implement
+        String[] vocab;
+        try (BufferedReader vocReader = new BufferedReader(new FileReader(fileName + VOC_FILE_SUFFIX))) {
+            String header = vocReader.readLine();
+            int n = Integer.parseInt(header.split(" ")[0]);
+            vocab = new String[n];
+            for (int i = 0; i < n; i++) {
+                String line = vocReader.readLine();
+                int comma = line.indexOf(',');
+                int index = Integer.parseInt(line.substring(0, comma));
+                vocab[index] = line.substring(comma + 1);
+            }
+        }
+
+        int[][] counts = new int[vocab.length][vocab.length];
+        try (BufferedReader countsReader = new BufferedReader(new FileReader(fileName + COUNTS_FILE_SUFFIX))) {
+            String line;
+            while ((line = countsReader.readLine()) != null) {
+                String[] parts = line.split("[,:]");
+                int i = Integer.parseInt(parts[0]);
+                int j = Integer.parseInt(parts[1]);
+                counts[i][j] = Integer.parseInt(parts[2]);
+            }
+        }
+
+        mVocabulary = vocab;
+        mBigramCounts = counts;
     }
 
     /*
